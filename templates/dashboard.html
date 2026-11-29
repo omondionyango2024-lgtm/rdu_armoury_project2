@@ -16,6 +16,16 @@
         .table-responsive { max-height: 400px; overflow-y: auto; }
         .badge-status { font-size: 0.85rem; padding: 6px 12px; border-radius: 30px; }
     </style>
+    <!-- PWA Installable Desktop App Configuration -->
+<link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+<meta name="theme-color" content="#2a6030">
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+            navigator.serviceWorker.register('/sw.js');
+        });
+    }
+</script>
 </head>
 <body>
 

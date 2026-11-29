@@ -1,0 +1,22 @@
+{
+  "name": "RDU-APS Secure Armoury Platform",
+  "short_name": "RDU Armoury",
+  "description": "RDU-APS Firearms, Ammunition & Tactical Deployment Tracking Portal",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#2a6030",
+  "theme_color": "#2a6030",
+  "icons": [
+    {
+      "src": "/static/images/logo1.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/images/logo1.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

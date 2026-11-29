@@ -613,5 +613,10 @@ def update_user_access(target_user_id):
         flash(f'Updated clearance for {target_user.full_name} ({target_user.service_number}).', 'success')
     return redirect(url_for('manage_users'))
 
+@app.route('/sw.js')
+def service_worker():
+    """Serves the PWA Service Worker from the root scope."""
+    return app.send_static_file('sw.js'), 200, {'Content-Type': 'application/javascript'}
+
 if __name__ == '__main__':
     app.run(debug=True)

@@ -17,6 +17,16 @@
         .nav-tabs .nav-link { color: #495057; font-weight: 600; border-radius: 8px 8px 0 0; }
         .nav-tabs .nav-link.active { background-color: #ffffff; border-color: #dee2e6 #dee2e6 #ffffff; color: #2a6030; }
     </style>
+    <!-- PWA Installable Desktop App Configuration -->
+<link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+<meta name="theme-color" content="#2a6030">
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+            navigator.serviceWorker.register('/sw.js');
+        });
+    }
+</script>
 </head>
 <body>
 
