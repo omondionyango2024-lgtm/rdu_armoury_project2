@@ -106,7 +106,7 @@
                 </div>
             </div>
 
-            {% if session.get('role') in ['Field officer', 'Field_Officer'] %}
+            {% if session.get('role') not in ['Armourer', 'System Administrator', 'Admin'] %}
                 <button class="btn btn-dark fw-bold px-4 py-2 rounded-pill shadow-sm" style="border: 2px solid #d81d7b;"
                         type="button" data-bs-toggle="collapse" data-bs-target="#myAssignmentCollapse" aria-expanded="false">
                     <i class="fa-solid fa-person-rifle me-2 text-warning"></i>View My Assigned Firearm, Ammo & Deployment
@@ -114,7 +114,7 @@
             {% endif %}
         </div>
 
-        {% if session.get('role') in ['Field officer', 'Field_Officer'] %}
+        {% if session.get('role') not in ['Armourer', 'System Administrator', 'Admin'] %}
         <div class="collapse border-top bg-light rounded-bottom-4" id="myAssignmentCollapse">
             <div class="p-4">
                 <div class="row g-4">

@@ -122,40 +122,50 @@ def process_login():
 
 @app.route('/signup', methods=['GET', 'POST'])
 def process_signup():
-    """Handles secure new user provisioning and structural password hashing."""
     if request.method == 'GET':
         return render_template('signup.html')
 
     service_num = request.form.get('service_number', '').strip()
     name = request.form.get('full_name', '').strip()
     rank_designation = request.form.get('rank', '').strip()
-    role_clearance = request.form.get('role_permissions', '').strip()
     plain_password = request.form.get('password', '').strip()
 
     existing_user = db.session.query(User).filter_by(service_number=service_num).first()
     if existing_user:
-        flash('Registration Aborted: Target service number is already registered inside systems registry.', 'danger')
+        flash('Registration Aborted: Target service number is already registered.', 'danger')
         return redirect(url_for('process_signup'))
+
+    allowed_signup_roles = [
+        'Field officer',
+        'HeadQuarter Party',
+        'Platoon Commander',
+        'Company Commander',
+        'Staffing Officer Administration',
+        'Deputy Commandant',
+        'The Commandant RDU'
+    ]
+    selected_role = request.form.get('role_permissions', 'Field officer').strip()
+    if selected_role not in allowed_signup_roles:
+        selected_role = 'Field officer'
 
     try:
         new_user = User(
             service_number=service_num,
             full_name=name,
             rank=rank_designation,
-            role_permissions=role_clearance,
+            role_permissions=selected_role,
             password_hash=generate_password_hash(plain_password),
             account_status='Active'
         )
         db.session.add(new_user)
         db.session.commit()
-        flash('Officer user profile provisioned successfully! You can now log into the portal.', 'success')
+        flash('Officer user profile provisioned! Log in to view your assignment status.', 'success')
         return redirect(url_for('login_view'))
     except SQLAlchemyError as signup_db_err:
         db.session.rollback()
-        print(f"[CRITICAL ERROR] Core registration handler crash details: {signup_db_err}")
-        flash('Relational database transaction error. Account creation sequence aborted.', 'danger')
+        print(f"[CRITICAL ERROR] Registration failed: {signup_db_err}")
+        flash('Relational database transaction error. Account creation aborted.', 'danger')
         return redirect(url_for('process_signup'))
-
 
 # =========================================================================
 # ROUTING LOGIC LAYER C: TRANSACTIONAL COMMAND DASHBOARDS WORKSPACE
