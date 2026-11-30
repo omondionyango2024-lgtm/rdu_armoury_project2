@@ -557,6 +557,68 @@ def logout():
     session.clear()
     return redirect(url_for('login_view'))
 
+@app.route('/change-password', methods=['POST'])
+def change_password():
+    """Allows any authenticated officer to securely update their own portal password/PIN."""
+    if 'user_id' not in session:
+        flash('Access Denied: Please authenticate security credentials.', 'danger')
+        return redirect(url_for('login_view'))
+
+    current_pass = request.form.get('current_password', '').strip()
+    new_pass = request.form.get('new_password', '').strip()
+    confirm_pass = request.form.get('confirm_password', '').strip()
+
+    user = db.session.get(User, session['user_id'])
+    if not user:
+        session.clear()
+        return redirect(url_for('login_view'))
+
+    # 1. Verify current password
+    if not check_password_hash(user.password_hash, current_pass):
+        flash('Security Verification Failed: Current password is incorrect.', 'danger')
+        return redirect(url_for('dashboard'))
+
+    # 2. Validate new password rules
+    if len(new_pass) < 6:
+        flash('Security Policy: New password/PIN must be at least 6 characters long.', 'warning')
+        return redirect(url_for('dashboard'))
+
+    if new_pass != confirm_pass:
+        flash('Mismatch Error: New password and confirmation do not match.', 'danger')
+        return redirect(url_for('dashboard'))
+
+    try:
+        user.password_hash = generate_password_hash(new_pass)
+        db.session.commit()
+        flash('Credentials Updated: Your portal password/PIN has been changed successfully.', 'success')
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash('Database Error: Could not update your password. Please try again.', 'danger')
+
+    return redirect(url_for('dashboard'))
+
+
+@app.route('/admin/users/reset-pin/<int:target_user_id>', methods=['POST'])
+@roles_required('System Administrator', 'Admin')
+def admin_reset_password(target_user_id):
+    """Allows a System Administrator to reset a forgotten PIN for any officer."""
+    target_user = db.session.get(User, target_user_id)
+    temp_pin = request.form.get('temp_password', '').strip()
+
+    if not target_user or len(temp_pin) < 6:
+        flash('Reset Aborted: Temporary PIN must be at least 6 characters.', 'danger')
+        return redirect(url_for('manage_users'))
+
+    try:
+        target_user.password_hash = generate_password_hash(temp_pin)
+        db.session.commit()
+        flash(f'PIN Reset Complete: Temporary password set for {target_user.full_name} ({target_user.service_number}).', 'success')
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash('Database Error: Could not reset officer PIN.', 'danger')
+
+    return redirect(url_for('manage_users'))
+
 
 # =========================================================================
 # TEMPORARY LOGISTICAL MANAGEMENT ROUTINE: STOCK INVENTORY SEEDER

@@ -58,42 +58,55 @@
                         <th>Full Name & Rank</th>
                         <th>Assigned Role</th>
                         <th>Account Status</th>
-                        <th class="text-end">Save Changes</th>
+                        <th>Emergency PIN Reset</th>
+                        <th class="text-end">Save Role/Status</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for u in users %}
                     <tr>
-                        <form method="POST" action="{{ url_for('update_user_access', target_user_id=u.id) }}">
-                            <td class="font-monospace fw-bold">{{ u.service_number }}</td>
-                            <td><strong>{{ u.full_name }}</strong> <span class="text-muted small d-block">{{ u.rank }}</span></td>
-                            <td>
-                                <select class="form-select form-select-sm w-auto" name="role_permissions" {{ 'disabled' if u.id == session.get('user_id') }}>
-    <option value="Field officer" {{ 'selected' if u.role_permissions in ['Field officer', 'Field_Officer'] }}>Field officer</option>
-    <option value="HeadQuarter Party" {{ 'selected' if u.role_permissions == 'HeadQuarter Party' }}>HeadQuarter Party</option>
-    <option value="Platoon Commander" {{ 'selected' if u.role_permissions == 'Platoon Commander' }}>Platoon Commander</option>
-    <option value="Company Commander" {{ 'selected' if u.role_permissions == 'Company Commander' }}>Company Commander</option>
-    <option value="Staffing Officer Administration" {{ 'selected' if u.role_permissions == 'Staffing Officer Administration' }}>Staffing Officer Administration</option>
-    <option value="Deputy Commandant" {{ 'selected' if u.role_permissions == 'Deputy Commandant' }}>Deputy Commandant</option>
-    <option value="The Commandant RDU" {{ 'selected' if u.role_permissions == 'The Commandant RDU' }}>The Commandant RDU</option>
-    <option value="Armourer" {{ 'selected' if u.role_permissions == 'Armourer' }}>Armourer</option>
-    <option value="System Administrator" {{ 'selected' if u.role_permissions in ['System Administrator', 'Admin'] }}>System Administrator</option>
-</select>
-                            </td>
-                            <td>
-                                <select name="account_status" class="form-select form-select-sm w-auto" {{ 'disabled' if u.id == session.get('user_id') }}>
-                                    <option value="Active" {{ 'selected' if u.account_status == 'Active' }}>Active</option>
-                                    <option value="Suspended" {{ 'selected' if u.account_status == 'Suspended' }}>Suspended</option>
-                                </select>
-                            </td>
-                            <td class="text-end">
-                                {% if u.id != session.get('user_id') %}
-                                    <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold">Update</button>
-                                {% else %}
-                                    <span class="badge bg-dark">Current Session</span>
-                                {% endif %}
-                            </td>
-                        </form>
+                        <!-- Standalone Update Form Linked by ID -->
+                        <form id="updateForm-{{ u.id }}" method="POST" action="{{ url_for('update_user_access', target_user_id=u.id) }}"></form>
+
+                        <td class="font-monospace fw-bold">{{ u.service_number }}</td>
+                        <td><strong>{{ u.full_name }}</strong> <span class="text-muted small d-block">{{ u.rank }}</span></td>
+                        <td>
+                            <select name="role_permissions" form="updateForm-{{ u.id }}" class="form-select form-select-sm w-auto" {{ 'disabled' if u.id == session.get('user_id') }}>
+                                <option value="Field officer" {{ 'selected' if u.role_permissions in ['Field officer', 'Field_Officer'] }}>Field officer</option>
+                                <option value="HeadQuarter Party" {{ 'selected' if u.role_permissions == 'HeadQuarter Party' }}>HeadQuarter Party</option>
+                                <option value="Platoon Commander" {{ 'selected' if u.role_permissions == 'Platoon Commander' }}>Platoon Commander</option>
+                                <option value="Company Commander" {{ 'selected' if u.role_permissions == 'Company Commander' }}>Company Commander</option>
+                                <option value="Staffing Officer Administration" {{ 'selected' if u.role_permissions == 'Staffing Officer Administration' }}>Staffing Officer Administration</option>
+                                <option value="Deputy Commandant" {{ 'selected' if u.role_permissions == 'Deputy Commandant' }}>Deputy Commandant</option>
+                                <option value="The Commandant RDU" {{ 'selected' if u.role_permissions == 'The Commandant RDU' }}>The Commandant RDU</option>
+                                <option value="Armourer" {{ 'selected' if u.role_permissions == 'Armourer' }}>Armourer</option>
+                                <option value="System Administrator" {{ 'selected' if u.role_permissions in ['System Administrator', 'Admin'] }}>System Administrator</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select name="account_status" form="updateForm-{{ u.id }}" class="form-select form-select-sm w-auto" {{ 'disabled' if u.id == session.get('user_id') }}>
+                                <option value="Active" {{ 'selected' if u.account_status == 'Active' }}>Active</option>
+                                <option value="Suspended" {{ 'selected' if u.account_status == 'Suspended' }}>Suspended</option>
+                            </select>
+                        </td>
+                        <td>
+                            {% if u.id != session.get('user_id') %}
+                                <form method="POST" action="{{ url_for('admin_reset_password', target_user_id=u.id) }}" class="d-flex gap-1">
+                                    <input type="text" name="temp_password" minlength="6" required placeholder="New PIN"
+                                           class="form-control form-control-sm font-monospace" style="width: 110px;">
+                                    <button type="submit" class="btn btn-sm btn-warning text-dark fw-semibold">Reset</button>
+                                </form>
+                            {% else %}
+                                <span class="text-muted small">Use Dashboard</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if u.id != session.get('user_id') %}
+                                <button type="submit" form="updateForm-{{ u.id }}" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold">Update</button>
+                            {% else %}
+                                <span class="badge bg-dark">Current Session</span>
+                            {% endif %}
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>

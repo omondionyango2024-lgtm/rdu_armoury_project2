@@ -41,6 +41,10 @@
             <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-semibold shadow-sm" style="font-size: 15px;">
                 <i class="fa-solid fa-power-off me-1"></i>Logout
             </a>
+            <button type="button" class="btn btn-outline-warning btn-sm rounded-pill px-3 fw-semibold shadow-sm"
+        data-bs-toggle="modal" data-bs-target="#changePasswordModal" style="font-size: 14px;">
+    <i class="fa-solid fa-key me-1"></i>Change PIN
+</button>
         </div>
     </div>
 </nav>
@@ -372,6 +376,51 @@
     </script>
 
     {% endif %}
+</div>
+
+<!-- SELF-SERVICE PASSWORD / PIN CHANGE MODAL -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-white">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title" id="changePasswordModalLabel">
+                    <i class="fa-solid fa-shield-halved me-2 text-warning"></i>Update Portal Password / PIN
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('change_password') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="current_password" class="form-label small text-uppercase fw-semibold text-light">
+                            Current Password / PIN *
+                        </label>
+                        <input type="password" id="current_password" name="current_password" required
+                               class="form-control bg-secondary text-white border-0" placeholder="Enter current credentials">
+                    </div>
+                    <div class="mb-3">
+                        <label for="new_password" class="form-label small text-uppercase fw-semibold text-light">
+                            New Password / PIN (Min. 6 Characters) *
+                        </label>
+                        <input type="password" id="new_password" name="new_password" minlength="6" required
+                               class="form-control bg-secondary text-white border-0" placeholder="Enter new secure PIN">
+                    </div>
+                    <div class="mb-2">
+                        <label for="confirm_password" class="form-label small text-uppercase fw-semibold text-light">
+                            Confirm New Password / PIN *
+                        </label>
+                        <input type="password" id="confirm_password" name="confirm_password" minlength="6" required
+                               class="form-control bg-secondary text-white border-0" placeholder="Re-enter new secure PIN">
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-warning text-dark fw-bold">
+                        <i class="fa-solid fa-key me-1"></i>Save New PIN
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 <script src="https://jsdelivr.net"></script>
